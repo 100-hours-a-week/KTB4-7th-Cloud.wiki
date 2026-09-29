@@ -8,4 +8,4 @@
 
 ### 조사와 결과
 - [[클라우드 조사·설계 결정 로그|Cloud-Decision-Log]]
-- [[부하 테스트 결과·병목 분석 보고서 양식|Load-Test-Report-Template]]
+- [[부하 테스트 결과·병목 분석 보고서 양식|https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/%EB%B6%80%ED%95%98-%ED%85%8C%EC%8A%A4%ED%8A%B8-%EA%B2%B0%EA%B3%BC---%EB%B3%91%EB%AA%A9-%EB%B6%84%EC%84%9D-%EB%B3%B4%EA%B3%A0%EC%84%9C]]
