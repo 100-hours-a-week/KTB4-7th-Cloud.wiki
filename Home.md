@@ -19,6 +19,52 @@
 
 ## k6 터미널 실행 방법
 
+명령은 [KTB4-7th-Cloud 저장소](https://github.com/100-hours-a-week/KTB4-7th-Cloud)의 루트 디렉터리에서 실행합니다. 실행 스크립트는 [`tests/k6/sales-analysis.js`](https://github.com/100-hours-a-week/KTB4-7th-Cloud/blob/main/tests/k6/sales-analysis.js), 상세 설명은 [`tests/k6/README.md`](https://github.com/100-hours-a-week/KTB4-7th-Cloud/blob/main/tests/k6/README.md)에 있습니다. k6 0.34.0 이상이 필요합니다.
+
+### 1. 대상과 테스트 데이터 설정
+
+실제 테스트 대상의 origin과 준비된 매출 데이터의 Q2 기간으로 바꿉니다. BASE_URL에는 경로를 붙이지 않습니다. Cookie 값은 Wiki에 저장하지 말고 터미널의 숨김 입력으로 넣습니다.
+
+macOS 기본 zsh 기준:
+
+```sh
+k6 version
+export BASE_URL='https://<테스트 대상 도메인>'
+export Q2_START_DATE='2026-09-01'
+export Q2_END_DATE='2026-09-28'
+read -s 'COOKIE_HEADER?인증 세션 Cookie: '
+export COOKIE_HEADER
+printf '\n'
+```
+
+bash를 사용하는 경우에는 Cookie 입력 줄을 다음으로 바꿉니다.
+
+```bash
+read -r -s -p '인증 세션 Cookie: ' COOKIE_HEADER
+printf '\n'
+export COOKIE_HEADER
+```
+
+Q2 날짜는 예시 값이므로 해당 테스트 계정 매장에 데이터가 있는 날짜로 설정합니다. 스크립트는 Q1·Q2 모두 HTTP 200, `COMPLETED`, 요청한 기간이 맞는 응답을 확인합니다. 정상 세션과 매장 데이터가 준비되지 않았으면 부하 시험을 시작하지 않습니다.
+
+### 2. Smoke부터 순서대로 실행
+
+각 명령은 이전 실행이 끝난 뒤 하나씩 실행합니다. 먼저 1 RPS Smoke로 인증·응답·데이터를 확인하고, 환경이 안정적일 때 필수 5 RPS Load를 진행합니다. 10 RPS 추가 Load는 5 RPS 결과가 안정적이고 다른 사용자나 테스트 환경에 영향이 없을 때만 선택합니다.
+
+```sh
+k6 run -e PROFILE=smoke tests/k6/sales-analysis.js
+k6 run -e PROFILE=load tests/k6/sales-analysis.js
+# 선택 실행: 5 RPS 결과와 자원 상태가 안정적일 때만 실행
+k6 run -e PROFILE=extended tests/k6/sales-analysis.js
+```
+
+| 프로필 | 부하·시간 | 용도 |
+|---|---|---|
+| `smoke` | 1 RPS, 2분 | 기능·인증·응답 계약 확인. Q1·Q2 모두 정상 응답이어야 합니다. |
+| `load` | 5 RPS, 10분 | 필수 예상 부하 검증. Q1·Q2별 SLI 기준을 확인합니다. |
+| `extended` | 10 RPS, 30분 | 선택 검증. 기본 Load와 자원 상태가 안정적일 때만 실행합니다. |
+
+`dropped_iterations`가 0이 아니면 목표 부하를 만들지 못한 실행이므로 합격 처리하지 않습니다. 종료 뒤 Q1·Q2별 요청 수, 정상 완료율, 500ms·1초 이내 완료율, p95·p99와 실행 조건을 [부하 테스트 결과·병목 분석 보고서 양식](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/Load-Test-Report-Template)에 기록합니다. 개선 후에는 같은 환경·데이터·날짜·프로필·스크립트 조건으로 다시 실행하고, 달라진 조건은 보고서에 밝혀 둡니다.
 
 ## 기록 원칙
 
