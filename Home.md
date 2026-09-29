@@ -1,1 +1,1 @@
-- [[1차 배포 - V1 배포 |https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/SLI---SLO-%EC%84%A4%EA%B3%84%EC%99%80-%EA%B7%BC%EA%B1%B0]]
+- [[SLI / SLO 설계 |https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/SLI---SLO-%EC%84%A4%EA%B3%84%EC%99%80-%EA%B7%BC%EA%B1%B0]]
