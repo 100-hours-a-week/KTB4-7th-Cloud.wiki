@@ -18,17 +18,28 @@
 | 사용자 여정 | 점주 로그인 → 이번 달 또는 지정 기간 매출 분석 조회 → 결과 확인 |
 | 의존 관계 | Frontend / Cloudflare → Backend EC2의 Nginx / Spring Boot → RDS MySQL. 조회에는 RDS를 포함한다. AI 생성과 S3 업로드는 이번 범위에서 제외한다. |
 
-대상 API는 `GET /v1/sales/analyses`의 `periodType=THIS_MONTH`(Q1)와 `periodType=CUSTOM`(Q2)다. 저장 결과 재조회는 경로와 응답 계약 확인 후 추가한다. 이번 SLI는 Backend 진입점 기준이라 브라우저 화면 렌더링과 사용자 네트워크 전체를 측정하지 않는다.
+이번 SLI의 핵심 대상은 점주의 매출 분석 조회다. k6는 아래 요청을 호출하고 Q1 / Q2를 나눠 집계한다. 두 조건은 같은 API 경로지만 조회 기간과 데이터 크기가 달라 결과를 합쳐 평균내지 않는다.
+
+| 시나리오 | 요청 | 확인할 결과 |
+|---|---|---|
+| Q1 / 당월 | GET /v1/sales/analyses?periodType=THIS_MONTH | 이번 달 분석 화면 조회 |
+| Q2 / 기간 지정 | GET /v1/sales/analyses?periodType=CUSTOM&startDate={시작일}&endDate={종료일} | 사전에 데이터가 준비된 지정 기간 조회 |
+
+API 정의상 periodType을 명시하고, CUSTOM에는 시작일과 종료일을 보낸다. 부하 혼합비는 실제 로그를 얻기 전까지 Q1 / Q2 50 / 50이며, k6 한 번의 반복은 이 GET 요청 한 건으로 둔다. 측정 위치는 Nginx 진입점이며 브라우저 렌더링 시간은 포함하지 않는다.
+
+업로드 이력 / 상태 조회는 다른 여정이므로 이 SLI와 합산하지 않는다. POST /v1/sales/uploads와 내부 AI 생성 요청도 부하 대상에서 제외한다. Frontend의 /v1/sales/analyses/months 호출과 API 정의서의 단건 조회 경로는 현재 확인한 Backend Controller에 대응 경로가 없어, 배포 버전에서 확인되기 전까지 범위에 넣지 않는다.
 
 ## 2. SLI 정의
 
 | 지표 | 계산 / 성공 기준 | 측정 위치 / 데이터 | 집계 |
 |---|---|---|---|
-| 정상 완료율 | 성공 요청 수(G) / 집계 대상 요청 수(N). HTTP 2xx와 업무 상태 `COMPLETED` 또는 정상 `EMPTY` | Backend Nginx 접근 로그 + 업무 상태 로그. 필드 / 연결은 확인 필요 | Q1 / Q2별 요청 건수 비율 |
+| 정상 완료율 | 성공 요청 수(G) / 집계 대상 요청 수(N) × 100. G는 HTTP 200 + status=COMPLETED 또는 계약상 정상 status=EMPTY다. 사전 데이터가 있는 Q1 / Q2에서 예상 밖 EMPTY면 결과 정합성 오류로 별도 표시하고 테스트 합격을 막는다. | Backend Nginx 접근 로그 + 업무 상태 로그. 필드 / 연결은 확인 필요 | Q1 / Q2별 요청 건수 비율 |
 | 500ms 이내 완료율 | 정상 완료이면서 500ms 이내인 요청 / N | Nginx 요청 완료 시간. 로그 필드 검증 필요 | 좋은 이벤트 비율. 평균 대신 p95 / p99는 진단용 |
 | 1초 이내 완료율 | 정상 완료이면서 1초 이내인 요청 / N | 위와 동일 | Q1 / Q2별 비율 |
 
-**집계 규칙:** N은 정상 인증 / 입력으로 Nginx에 도달해 로그가 남은 요청이다. 기록된 5xx, upstream timeout / 연결 실패, 예상 밖 401 / 403 / 404 / 429는 실패다. Nginx 도달 전 네트워크 실패는 별도로 집계한다. 헬스체크, 개발 요청, k6 요청은 운영 SLO에서 분리한다. 로그 지표와 대시보드는 아직 구축하지 않았습니다.
+**집계 규칙:** N은 유효 입력과 정상 세션으로 보낸 각 요청 중 Nginx에 도달해 기록된 요청 수다. 5xx, timeout / 연결 실패, 정상 Q1 / Q2에서의 예상 밖 400 / 401 / 403 / 404 / 429는 실패다. 잘못된 입력을 보내는 검증 시험은 별도 집계한다. Nginx 앞에서 끊긴 네트워크 실패는 k6 결과나 외부 프로브로 따로 기록하고, 헬스체크 / 개발 요청 / 부하 시험은 운영 SLO와 분리한다.
+
+Q1 / Q2는 준비한 데이터의 기간과 응답을 확인한다. COMPLETED 응답의 기간이 요청 조건과 맞는지 검사하고, EMPTY는 빈 결과를 기대한 시나리오에서만 정상 결과로 본다. 다른 매장 데이터나 잘못된 매출 값은 즉시 중단 / 원인 조사 대상이다. k6의 http_req_duration(요청 시작부터 응답 본문 수신까지)과 Nginx 내부 응답시간은 구간이 다르므로 결과를 따로 보고한다. 로그 지표와 대시보드는 아직 구축하지 않았습니다.
 
 ## 3. SLO 목표
 
@@ -93,6 +104,6 @@ k6 결과는 해당 테스트를 실행한 시점의 성능 결과이며, 14일�
 | 날짜 | 변경 | 승인 |
 |---|---|---|
 | 2026-09-28 | V1 조회 SLI / SLO 초안 작성 | 검토 대기 |
-| 2026-09-29 | 14일 파일럿 / 본 7개 항목 구조로 정리 | 검토 대기 |
+| 2026-09-29 | 14일 파일럿 / Q1 / Q2 요청 조건 / 응답 판정 구체화 | 검토 대기 |
 
 참고: [Cloud 운영 구성](https://github.com/100-hours-a-week/KTB4-7th-Cloud/blob/main/README.md) / [Google SRE SLO 가이드](https://sre.google/workbook/implementing-slos/) / [k6 성능 테스트 가이드](https://grafana.com/docs/k6/latest/testing-guides/automated-performance-testing/)
