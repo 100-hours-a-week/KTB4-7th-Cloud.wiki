@@ -64,7 +64,7 @@ k6 run -e PROFILE=extended tests/k6/sales-analysis.js
 | `load` | 5 RPS, 10분 | 필수 예상 부하 검증. Q1·Q2별 SLI 기준을 확인합니다. |
 | `extended` | 10 RPS, 30분 | 선택 검증. 기본 Load와 자원 상태가 안정적일 때만 실행합니다. |
 
-`dropped_iterations`가 0이 아니면 목표 부하를 만들지 못한 실행이므로 합격 처리하지 않습니다. 종료 뒤 Q1·Q2별 요청 수, 정상 완료율, 500ms·1초 이내 완료율, p95·p99와 실행 조건을 [부하 테스트 결과·병목 분석 보고서 양식](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/Load-Test-Report-Template)에 기록합니다. 개선 후에는 같은 환경·데이터·날짜·프로필·스크립트 조건으로 다시 실행하고, 달라진 조건은 보고서에 밝혀 둡니다.
+`dropped_iterations`가 0이 아니면 목표 부하를 만들지 못한 실행이므로 합격 처리하지 않습니다. 종료 뒤 Q1·Q2별 요청 수, 정상 완료율, 500ms·1초 이내 완료율, p95·p99와 실행 조건을 [부하 테스트 결과·병목 분석 보고서 양식](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/%EB%B6%80%ED%95%98-%ED%85%8C%EC%8A%A4%ED%8A%B8-%EA%B2%B0%EA%B3%BC---%EB%B3%91%EB%AA%A9-%EB%B6%84%EC%84%9D-%EB%B3%B4%EA%B3%A0%EC%84%9C)에 기록합니다. 개선 후에는 같은 환경·데이터·날짜·프로필·스크립트 조건으로 다시 실행하고, 달라진 조건은 보고서에 밝혀 둡니다.
 
 ## 기록 원칙
 
