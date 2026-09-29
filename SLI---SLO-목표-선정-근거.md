@@ -44,9 +44,15 @@ Q1, Q2별로 정상 완료율 99.9%, 500ms 이내 완료율 95%, 1초 이내 완
 | 날짜 | 변경 |
 |---|---|
 | 2026-09-29 | 6주차 부하테스트 필수, 선택 범위와 실제 배포 기준의 14일 SLO 평가를 반영하고 구분용 슬래시를 쉼표로 정리 |
+| 2026-09-30 | 실행별 결과 보고서와 결정 로그를 추가하고 추적 링크 연결 |
 
 ## 참고 자료
 
 - [Google SRE Workbook, Implementing SLOs](https://sre.google/workbook/implementing-slos/)
 - [Google SRE Workbook, Error Budget Policy](https://sre.google/workbook/error-budget-policy/)
 - [Grafana k6, Automated performance testing](https://grafana.com/docs/k6/latest/testing-guides/automated-performance-testing/)
+
+
+## 결과와 선택 이유의 추적
+
+초기 목표의 근거는 이 페이지에, 테스트 계약과 목표는 [SLI·SLO 설계](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/SLI----SLO-%EC%84%A4%EA%B3%84)에 유지합니다. 실행별 관측, 병목 분석, 개선 전후 비교는 [부하 테스트 결과·병목 분석 보고서](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/Load-Test-Report-Template)의 새 실행 페이지에 남기고, 팀이 선택·보류한 대안과 이유는 [클라우드 조사·설계 결정 로그](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/Cloud-Decision-Log)에 기록합니다. 목표·대안이 바뀌면 이전 결과를 지우지 말고 새 근거와 변경 날짜를 연결합니다.

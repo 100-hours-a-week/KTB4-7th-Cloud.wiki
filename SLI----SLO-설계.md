@@ -102,3 +102,11 @@ Q1, Q2의 COMPLETED 응답은 요청한 기간과 매장 데이터가 맞는지 
 첫 리뷰는 실제 운영 배포 시각부터 14일이 지난 시점에 한다. 2026년 10월 2일 운영 배포라면 10월 16일이며, 2차 배포 전후인 10월 23일에 요청 수, SLI, 병목, 로그 누락과 개선 결과를 다시 검토한다. 수정 전후 시험은 같은 환경, 데이터, 스크립트, 부하 조건으로 비교한다. 
 
 참고: [Cloud 운영 구성](https://github.com/100-hours-a-week/KTB4-7th-Cloud/blob/main/README.md), [Google SRE SLO 가이드](https://sre.google/workbook/implementing-slos/), [k6 성능 테스트 가이드](https://grafana.com/docs/k6/latest/testing-guides/automated-performance-testing/)
+
+## 결과와 변경 기록
+
+이 페이지는 현재 SLI·SLO 정의와 사전 테스트 계약을 설명합니다. 개별 실행의 수치, 병목 분석, 개선 전후 결과는 [부하 테스트 결과·병목 분석 보고서](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/Load-Test-Report-Template)의 새 실행 페이지에 기록합니다. 대안 선택과 목표 변경 이유는 [클라우드 조사·설계 결정 로그](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/Cloud-Decision-Log)에 연결합니다. 계획을 실측 결과로 바꾸어 적지 않고, 과거 실행 결과를 덮어쓰지 않습니다.
+
+| 날짜 | 변경 | 근거 |
+|---|---|---|
+| 2026-09-30 | 실행별 결과 보고서와 결정 로그 연결 | 시험 계획과 실제 결과, 선택 이유를 구분해 추적 |
