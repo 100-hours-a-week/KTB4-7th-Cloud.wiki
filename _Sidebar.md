@@ -1,6 +1,6 @@
 ## 클라우드 위키
 
-- [[Home|클라우드 위키 홈]]
+- [[Home|https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki]]
 
 ### 운영 목표와 계획
 - [[SLI·SLO 설계|SLI----SLO-설계]]
