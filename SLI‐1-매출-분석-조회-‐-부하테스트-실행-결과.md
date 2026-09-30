@@ -3,7 +3,7 @@
 
 - **대상:** SLI-1, GET /v1/sales/analyses의 Q1(periodType=THIS_MONTH)과 Q2(periodType=CUSTOM)
 - **목적:** Smoke로 시나리오 동작을 확인하고, 5 RPS Load에서 API별 정상 완료율과 응답시간 목표를 검증한다.
-- **증거:** k6-smoke-summary.json, k6-load-summary.json (제공된 k6 summary 파일)
+- **증거:** k6-smoke-summary.json, k6-load-summary.json
 - **측정 위치:** 아래 응답시간과 성공률은 k6 클라이언트 기준이다. 운영 SLI의 Nginx 집계 결과로 해석하지 않는다.
 
 ## 실행 조건과 시나리오
