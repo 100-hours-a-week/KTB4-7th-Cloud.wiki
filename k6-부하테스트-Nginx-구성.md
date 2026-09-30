@@ -1,6 +1,4 @@
 
-이 페이지는 기존 [SLI/SLO 설계](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/SLI----SLO-%EC%84%A4%EA%B3%84)의 목표 수치나 실행 프로필을 반복하지 않는다. 계측 구성을 정한 이유, 각 측정 위치에서 얻는 값과 해석 방법만 설명한다. 실제 터미널 실행 순서는 [Home의 k6 터미널 실행 방법](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki#k6-%ED%84%B0%EB%AF%B8%EB%84%90-%EC%8B%A4%ED%96%89-%EB%B0%A9%EB%B2%95)을 따른다.
-
 ## 왜 Nginx와 k6를 함께 보나
 
 k6와 Nginx는 같은 API 요청을 서로 다른 위치에서 측정합니다. 함께 보면 **정해 둔 부하에서 API가 어떻게 반응했는지**와 **서비스 진입점에서 실제 요청이 어떻게 처리됐는지**를 나눠 살펴볼 수 있습니다.
