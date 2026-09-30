@@ -53,11 +53,3 @@ k6 요청이 Nginx를 통과해야 같은 요청에 대한 k6 결과와 Nginx �
 
 Nginx는 요청별 원본 로그를 남긴다. 이 설정에는 p95나 SLO 비율을 자동 계산하는 로그 수집/집계기와 대시보드가 포함되지 않는다. 비교 보고서에서 Nginx 분포를 수치화하려면 로그를 보관하고 별도로 집계해야 한다.
 
-## 운영 SLI와 부하 결과의 경계
-
-- k6 요청에는 `X-Load-Test: k6`가 표시되므로 운영 사용자 요청과 시험 요청을 집계에서 분리할 수 있다.
-- Nginx 로그는 HTTP 상태와 시간을 알지만 응답 본문의 업무 상태 `COMPLETED` / `EMPTY`를 읽지 않는다. 정상 완료율 SLI를 완성하려면 Backend가 업무 결과를 기록하고 Nginx 요청 ID와 연결하는 계측이 추가로 필요하다.
-- 로컬 프록시 설정과 배포용 로그 설정은 Cloud 저장소 작업 폴더에 반영되어 있다. Git 병합과 운영 배포 전까지 EC2의 실제 운영 로그는 바뀌지 않는다.
-- 기준일 현재 로컬 Backend가 `8080`에서 실행되지 않아, 설정 구문만 검증했다. 실제 k6 실행 결과는 아직 없다.
-
-Nginx 변수의 시간 정의는 [Nginx 로그 모듈 문서](https://nginx.org/en/docs/http/ngx_http_log_module.html)와 [Nginx upstream 모듈 문서](https://nginx.org/en/docs/http/ngx_http_upstream_module.html), k6 측정 정의는 [Grafana k6 내장 지표 문서](https://grafana.com/docs/k6/latest/using-k6/metrics/reference/)를 참고한다.
