@@ -70,15 +70,15 @@ docker compose -f tests/k6/nginx/compose.yaml logs -f --tail=0 k6-nginx
 
 ### 터미널 4 / 테스트 데이터 준비 및 k6 실행
 
-임시 실행 스크립트는 로컬 테스트 계정과 합성 매출 데이터를 준비한 뒤 k6를 실행합니다. 데이터 준비용 인증/업로드 요청은 Backend 8080으로 직접 보내고, 측정 대상인 분석 조회만 Nginx 8088을 통과시킵니다.
+임시 실행 스크립트는 로컬 테스트 계정과 합성 매출 데이터를 준비한 뒤 k6를 실행합니다. 준비용 인증/업로드/Q1·Q2 사전 확인 요청은 Backend 8080으로 직접 보냅니다. 실제 부하 측정 요청인 GET /v1/sales/analyses만 Nginx 8088을 통과합니다.
 
-현재 스크립트 마지막 단계는 k6도 8080으로 보내므로, 아래처럼 마지막 단계만 바꿉니다.
+현재 이 개발 환경의 스크립트에는 Nginx 경유 설정이 이미 반영되어 있어 코드를 다시 수정할 필요가 없습니다. 마지막 단계가 아래처럼 되어 있는지 확인할 수 있습니다.
 
 ~~~bash
-nano /tmp/codex-memme-local-k6-run.sh
+grep -n -A8 'k6 실행 (Nginx 경유)' /tmp/codex-memme-local-k6-run.sh
 ~~~
 
-파일 아래쪽의 기존 [5/5] k6 Smoke 실행 부분을 찾아 다음 코드로 교체합니다. 파일 위쪽의 BASE_URL=http://127.0.0.1:8080 설정은 그대로 둡니다.
+마지막 단계는 BASE_URL을 127.0.0.1:8088로 지정한 뒤 k6를 실행합니다. 스크립트 상단의 BASE_URL=127.0.0.1:8080은 테스트 계정/데이터 준비용이므로 그대로 둡니다.
 
 ~~~bash
 echo '[5/5] k6 실행 (Nginx 경유)'
@@ -91,14 +91,14 @@ export BASE_URL='http://127.0.0.1:8088'
 k6 run --summary-export="$SUMMARY" -e PROFILE="$PROFILE" tests/k6/sales-analysis.js
 ~~~
 
-nano에서 저장하고 나오려면 Ctrl+O, Return, Ctrl+X를 누릅니다. 이후 같은 터미널에서 Smoke를 먼저 실행합니다.
+같은 터미널에서 Smoke부터 실행합니다. 실행 스크립트가 계정과 테스트 데이터를 만들고, 마지막에 k6 결과를 출력합니다.
 
 ~~~bash
 cd "/Users/jake/Documents/ChatGPT/Final Project/repos/KTB4-7th-Cloud"
 PROFILE=smoke bash /tmp/codex-memme-local-k6-run.sh
 ~~~
 
-Smoke가 정상 완료되면 Load를 실행합니다. Extended는 Load 결과와 자원 상태가 안정적인 경우에만 선택합니다. 각 프로필은 끝난 뒤 다음 프로필을 실행합니다.
+Smoke가 정상 완료되면 Load를 실행합니다. Extended는 Load 결과와 로컬 자원 상태를 확인한 뒤 필요할 때 실행합니다. 각 실행은 테스트 계정과 데이터를 새로 준비합니다.
 
 ~~~bash
 PROFILE=load bash /tmp/codex-memme-local-k6-run.sh
@@ -107,14 +107,13 @@ PROFILE=load bash /tmp/codex-memme-local-k6-run.sh
 PROFILE=extended bash /tmp/codex-memme-local-k6-run.sh
 ~~~
 
-요약 파일은 /tmp/k6-smoke-summary.json, /tmp/k6-load-summary.json, /tmp/k6-extended-summary.json에 저장됩니다. 예를 들어 Smoke의 주요 수치는 다음 명령으로 확인합니다.
+요약 파일은 /tmp/k6-smoke-summary.json, /tmp/k6-load-summary.json, /tmp/k6-extended-summary.json에 저장됩니다. 예를 들어 Smoke 결과의 주요 수치는 다음으로 확인합니다.
 
 ~~~bash
-jq '.metrics | with_entries(select(.key | test("q1_|q2_|http_req_failed|dropped_iterations|http_req_duration")))' \
-  /tmp/k6-smoke-summary.json
+jq '.metrics | with_entries(select(.key | test("q1_|q2_|http_req_failed|dropped_iterations|http_req_duration")))' /tmp/k6-smoke-summary.json
 ~~~
 
-k6 터미널에서는 클라이언트 기준 결과를 보고, 터미널 3에서는 Nginx request_time과 upstream_response_time을 확인합니다. 두 측정값은 구간이 다르므로 각각 기록합니다. 터미널 3에서 Ctrl+C를 누르면 로그 보기만 종료됩니다.
+k6 터미널에서는 클라이언트 기준 결과를 보고, 터미널 3에서는 Nginx request_time과 upstream_response_time을 확인합니다. 두 측정값은 구간이 다르므로 각각 기록합니다. 로그 보기 터미널에서 Ctrl+C를 누르면 로그 출력만 종료됩니다.
 
 테스트가 끝난 뒤 테스트용 Nginx를 종료하려면 터미널 2에서 실행합니다.
 
