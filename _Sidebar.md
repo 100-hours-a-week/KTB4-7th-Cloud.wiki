@@ -5,6 +5,7 @@
 ### 운영 목표와 계획
 - [[SLI·SLO 설계|SLI----SLO-설계]]
 - [[SLI·SLO 목표 선정 근거|SLI---SLO-목표-선정-근거]]
+- [[k6 실행 순서| ]] 
 
 ### 조사와 결과
 - [[클라우드 조사·설계 결정 로그|https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-%EC%A1%B0%EC%82%AC-%EB%B0%8F-%EC%84%A4%EA%B3%84-%EA%B2%B0%EC%A0%95-%EB%A1%9C%EA%B7%B8]]
