@@ -1,8 +1,5 @@
 # k6 부하테스트 Nginx 계측 구성
 
-> 기준일: 2026-09-30  
-> 범위: 로컬 k6 측정 경로와 배포 Nginx 로그 설정  
-> 상태: 설정 파일은 작업 폴더에 준비했으며, 실제 부하 측정과 운영 배포는 아직 하지 않았다.
 
 이 페이지는 기존 [SLI/SLO 설계](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/SLI----SLO-%EC%84%A4%EA%B3%84)의 목표 수치나 실행 프로필을 반복하지 않는다. 계측 구성을 정한 이유, 각 측정 위치에서 얻는 값과 해석 방법만 설명한다. 실제 터미널 실행 순서는 [Home의 k6 터미널 실행 방법](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki#k6-%ED%84%B0%EB%AF%B8%EB%84%90-%EC%8B%A4%ED%96%89-%EB%B0%A9%EB%B2%95)을 따른다.
 
