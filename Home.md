@@ -1,4 +1,3 @@
-
 **클라우드의 조사, 설계, 운영 목표, 부하 테스트 결과와 선택 근거를 한곳에서 추적하기 위한 페이지입니다.**
 
 **숫자가 적혀 있어도 실측 결과인지, 설계 가정인지, 목표 제안인지, 실행 계획인지 구분이 필요합니다.**
@@ -19,17 +18,109 @@
 
 ## k6 터미널 실행 방법
 
+이 절차는 로컬 시험입니다. k6 분석 조회 요청은 로컬 Nginx 127.0.0.1:8088을 거쳐 Backend 127.0.0.1:8080으로 전달됩니다. 운영 서버에는 요청하지 않습니다. 현재 부하 스크립트의 측정 대상은 GET /v1/sales/analyses의 Q1, Q2 조회입니다. 목표와 프로필별 판정 기준은 [SLI·SLO 설계](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/SLI----SLO-%EC%84%A4%EA%B3%84)를 참고합니다.
 
-### 서버를 직접 실행해야 하는 경우
+### 터미널 1 / Backend 확인 및 실행
 
-로컬 API가 꺼져 있고 8080 포트가 비어 있을 때만 별도 터미널에서 실행합니다. 포트가 이미 사용 중이면 중복 실행하지 않습니다.
+먼저 로컬 API가 이미 응답하는지 확인합니다.
+
+~~~bash
+curl -sS -o /dev/null -w 'HTTP %{http_code}\n' \
+  http://127.0.0.1:8080/v1/auth/csrf-token
+~~~
+
+HTTP 204이면 Backend가 실행 중이므로 다시 띄우지 말고 다음 단계로 갑니다. HTTP 000이면 Backend가 꺼져 있거나 연결할 수 없는 상태입니다. 이때만 아래 명령으로 Backend를 실행하고, 이 터미널을 열어 둡니다.
 
 ~~~bash
 cd "/Users/jake/Documents/ChatGPT/Final Project/repos/KTB4-7th-BE-ci-mail-env"
-./gradlew -Dorg.gradle.java.installations.paths=/opt/homebrew/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home -I '/tmp/codex-k6-bootrun.XXXXXX.gradle' bootRun --args='--spring.profiles.active=local --server.port=8080 --app.sales.storage-directory=/tmp/codex-memme-k6-storage'
+
+./gradlew \
+  -Dorg.gradle.java.installations.paths=/opt/homebrew/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home \
+  -I '/tmp/codex-k6-bootrun.XXXXXX.gradle' \
+  bootRun \
+  --args='--spring.profiles.active=local --server.port=8080 --app.sales.storage-directory=/tmp/codex-memme-k6-storage'
 ~~~
 
-> 참고: /tmp/codex-memme-local-k6-run.sh와 Gradle init script는 이번 로컬 실행을 위해 만든 임시 파일이며 Git 저장소에는 포함되어 있지 않습니다. 따라서 이 실행 방법은 해당 파일이 있는 개발 환경에서만 그대로 사용할 수 있습니다.
+참고: Gradle init script와 아래 로컬 실행 스크립트는 이 개발 환경에서 만든 임시 파일입니다. 저장소에는 포함되지 않아 다른 컴퓨터에는 없을 수 있습니다.
+
+### 터미널 2 / 테스트 Nginx 실행 및 확인
+
+Cloud 저장소에서 로컬 테스트용 Nginx를 실행합니다. 포트 8088은 이 컴퓨터의 localhost에만 열립니다.
+
+~~~bash
+cd "/Users/jake/Documents/ChatGPT/Final Project/repos/KTB4-7th-Cloud"
+
+docker compose -f tests/k6/nginx/compose.yaml up -d
+docker compose -f tests/k6/nginx/compose.yaml ps
+
+curl -sS -o /dev/null -w 'HTTP %{http_code}\n' \
+  http://127.0.0.1:8088/v1/auth/csrf-token
+~~~
+
+마지막 확인이 HTTP 204이면 프록시 준비가 끝났습니다. HTTP 502면 Backend가 8080에서 실행 중인지 먼저 확인하고, 준비되기 전에는 k6를 실행하지 않습니다.
+
+### 터미널 3 / Nginx 로그 보기
+
+테스트 전에 로그 보기 터미널을 열어 둡니다. k6 요청은 load_test 값이 k6인 JSON 한 줄로 표시됩니다.
+
+~~~bash
+cd "/Users/jake/Documents/ChatGPT/Final Project/repos/KTB4-7th-Cloud"
+docker compose -f tests/k6/nginx/compose.yaml logs -f --tail=0 k6-nginx
+~~~
+
+### 터미널 4 / 테스트 데이터 준비 및 k6 실행
+
+임시 실행 스크립트는 로컬 테스트 계정과 합성 매출 데이터를 준비한 뒤 k6를 실행합니다. 데이터 준비용 인증/업로드 요청은 Backend 8080으로 직접 보내고, 측정 대상인 분석 조회만 Nginx 8088을 통과시킵니다.
+
+현재 스크립트 마지막 단계는 k6도 8080으로 보내므로, 아래처럼 마지막 단계만 바꿉니다.
+
+~~~bash
+nano /tmp/codex-memme-local-k6-run.sh
+~~~
+
+파일 아래쪽의 기존 [5/5] k6 Smoke 실행 부분을 찾아 다음 코드로 교체합니다. 파일 위쪽의 BASE_URL=http://127.0.0.1:8080 설정은 그대로 둡니다.
+
+~~~bash
+echo '[5/5] k6 실행 (Nginx 경유)'
+cd "$CLOUD_REPO"
+export Q2_START_DATE Q2_END_DATE
+export COOKIE_HEADER="$cookie_header"
+PROFILE="${PROFILE:-smoke}"
+SUMMARY="/tmp/k6-${PROFILE}-summary.json"
+export BASE_URL='http://127.0.0.1:8088'
+k6 run --summary-export="$SUMMARY" -e PROFILE="$PROFILE" tests/k6/sales-analysis.js
+~~~
+
+nano에서 저장하고 나오려면 Ctrl+O, Return, Ctrl+X를 누릅니다. 이후 같은 터미널에서 Smoke를 먼저 실행합니다.
+
+~~~bash
+cd "/Users/jake/Documents/ChatGPT/Final Project/repos/KTB4-7th-Cloud"
+PROFILE=smoke bash /tmp/codex-memme-local-k6-run.sh
+~~~
+
+Smoke가 정상 완료되면 Load를 실행합니다. Extended는 Load 결과와 자원 상태가 안정적인 경우에만 선택합니다. 각 프로필은 끝난 뒤 다음 프로필을 실행합니다.
+
+~~~bash
+PROFILE=load bash /tmp/codex-memme-local-k6-run.sh
+
+# 선택 실행
+PROFILE=extended bash /tmp/codex-memme-local-k6-run.sh
+~~~
+
+요약 파일은 /tmp/k6-smoke-summary.json, /tmp/k6-load-summary.json, /tmp/k6-extended-summary.json에 저장됩니다. 예를 들어 Smoke의 주요 수치는 다음 명령으로 확인합니다.
+
+~~~bash
+jq '.metrics | with_entries(select(.key | test("q1_|q2_|http_req_failed|dropped_iterations|http_req_duration")))' \
+  /tmp/k6-smoke-summary.json
+~~~
+
+k6 터미널에서는 클라이언트 기준 결과를 보고, 터미널 3에서는 Nginx request_time과 upstream_response_time을 확인합니다. 두 측정값은 구간이 다르므로 각각 기록합니다. 터미널 3에서 Ctrl+C를 누르면 로그 보기만 종료됩니다.
+
+테스트가 끝난 뒤 테스트용 Nginx를 종료하려면 터미널 2에서 실행합니다.
+
+~~~bash
+docker compose -f tests/k6/nginx/compose.yaml down
+~~~
 
 ## 기록 원칙
 
