@@ -86,8 +86,6 @@ open /tmp/k6-local-monitor-XXXXXX
 | JVM 스레드가 기다린 위치 | `threads.txt` | 주기적으로 기록한 스레드 상태와 호출 스택 |
 | 측정 대상과 자원 요약 | `db-scope.txt`, `monitor-summary.json` | 실제 DB, Backend PID, 자원 최댓값과 누적 카운터 증분 |
 
-CPU 첫 샘플은 초기 구간이라 요약 최댓값에서 제외한다. JVM과 DB 상태, RSS는 약 **2초마다** 수집한다. 스레드는 약 **20초마다**, 또는 풀 대기나 락 대기가 관측될 때 기록한다. SQL 본문과 인증 Cookie는 결과 파일에 저장하지 않는다.
-
 ### Nginx 로그 형식
 
 아래는 형식 예시다. 처리시간 단위는 초다.
