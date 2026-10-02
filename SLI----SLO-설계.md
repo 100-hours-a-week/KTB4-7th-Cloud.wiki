@@ -72,11 +72,3 @@ N은 정상 세션과 유효 입력으로 보낸 요청 중 Nginx 접근 로그�
 | 서버,DB 지표 | EC2 CPU/메모리/CPU 크레딧, JVM GC, RDS CPU/연결 수/지연 확인 |
 | 알림 | 미설정. 오류 예산 소진율 기준 검토 중 |
 | 담당자/알림 수신자 | 배포 전 지정 필요 |
-
-## 관련 문서
-
-- [SLI/SLO 목표 선정 근거](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/SLI---SLO-%EB%AA%A9%ED%91%9C-%EC%84%A0%EC%A0%95-%EA%B7%BC%EA%B1%B0)
-- [k6 터미널 실행 방법](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/k6-%ED%84%B0%EB%AF%B8%EB%84%90-%EC%8B%A4%ED%96%89-%EB%B0%A9%EB%B2%95)
-- [SLI-1 부하테스트 결과 및 보고서](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/SLI%E2%80%901-%EB%B6%80%ED%95%98%ED%85%8C%EC%8A%A4%ED%8A%B8-%EA%B2%B0%EA%B3%BC-%EB%B0%8F-%EB%B3%B4%EA%B3%A0%EC%84%9C)
-- [부하테스트 보고서 양식](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/Load-Test-Report-Template)
-- [조사 및 설계 결정 로그](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/Cloud-Decision-Log)
