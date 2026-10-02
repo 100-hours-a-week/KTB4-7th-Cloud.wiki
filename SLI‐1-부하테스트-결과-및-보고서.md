@@ -45,8 +45,6 @@ Smoke는 Q2 1건 실패로 스크립트의 100% 성공 조건도 통과하지 �
 
 ### Nginx 접근 로그 결과
 
-API 경로와 `load_test=k6`로 필터링한 로그 수가 k6 요청 수와 일치했다. Nginx 시간은 서버 측 측정이며 k6 클라이언트 시간과 구분한다. Q1, Q2 구분 정보가 없어 API 전체로 집계했다.
-
 | 단계 | HTTP 200 | HTTP 499 | request_time의 p95, p99 | upstream_response_time의 p95, p99 |
 |---|---:|---:|---|---|
 | Smoke | 120건 | 1건 | 13ms, 17ms | 14ms, 17ms |
