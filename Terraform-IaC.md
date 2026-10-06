@@ -1,51 +1,36 @@
-## 도입 배경과 목표
+## 도입 배경
 
-기존에는 AWS 콘솔에서 EC2, RDS, S3, 네트워크 등을 직접 설정하고 관리했습니다. v1 에서는 운영 중인 자원은 있었지만, 실제 구성을 코드로 확인하고 변경 이력을 남길 수 있는 IaC 작성을 하지 않았습니다.
+V1에서는 AWS 콘솔에서 인프라를 직접 구성했고, Terraform 코드는 작성하지 않았습니다. V2 확장과 DB 마이그레이션을 준비하면서 기존 운영 환경을 코드로 옮겼습니다.
 
-목표는 **기존 서비스를 새로 만들지 않고, 운영 중인 AWS 자원을 Terraform으로 관리하는 것**입니다. V2 확장과 데이터베이스 마이그레이션 전에 현재 환경을 코드로 정리해봤습니다.
+운영 중인 자원은 import로 연결했습니다. 서버를 다시 만들거나 기존 데이터를 옮기지 않고, 현재 설정을 Terraform에서 관리하도록 등록했습니다.
 
-- 현재 인프라 구성을 코드로 확인할 수 있도록 정리
-- 팀이 같은 관리 정보를 사용하는 원격 state 구성
-- 기존 서버와 DB, 데이터를 유지하며 관리 방식 전환
+## 관리 범위
 
-## 관리 방식
+기존 자원 46개를 연결했습니다. 개수에는 서버뿐 아니라 IAM 정책과 S3 설정 등 개별 Terraform 리소스가 포함됩니다.
 
-Terraform의 **import**를 사용했습니다. import는 이미 존재하는 AWS 자원을 Terraform의 관리 목록에 등록하는 작업입니다. 기존 자원을 삭제하거나 다시 생성하는 작업이 아닙니다.
-
-**Terraform 코드**는 원하는 설정을 표현하고, **state**는 코드의 자원과 실제 AWS 자원을 연결하는 관리 정보입니다. 코드와 실제 환경의 차이는 **plan**으로 확인하고, 검토한 변경은 **apply**로 반영합니다.
-
-관리 정보는 팀이 같은 state를 사용할 수 있도록 S3 backend에 저장했습니다. 동시 실행 충돌을 막기 위해 S3 lockfile을 사용합니다.
-
-## 코드화 범위
-
-기존 운영 자원 **46개**를 등록했습니다. 아래 개수는 서버 대수만이 아니라 정책·버킷 설정 등 Terraform에서 개별 관리하는 resource 수입니다.
-
-| 영역 | 주요 구성 | resource 수 |
+| 구분 | 관리 대상 | 개수 |
 |---|---|---:|
 | 네트워크 | VPC, 서브넷, 인터넷 게이트웨이, 라우팅 테이블과 연결 | 8 |
-| 보안 | Backend·AI·DB 보안 그룹 | 3 |
-| 컴퓨팅 | Backend·AI EC2, Backend Elastic IP | 3 |
-| 데이터베이스 | RDS MySQL, DB 서브넷 그룹 | 2 |
-| 스토리지 | 업로드 S3와 버전 관리·암호화·공개 차단·소유권·수명 주기 | 6 |
-| 이미지 저장소 | Backend·AI ECR | 2 |
-| 권한 | EC2·GitHub Actions IAM 역할, 정책, 프로파일, OIDC | 20 |
-| 환경 설정 | Backend·AI Secrets Manager 메타데이터 | 2 |
+| 보안 | 백엔드, AI, DB 보안 그룹 | 3 |
+| 컴퓨팅 | 백엔드와 AI EC2, 백엔드 Elastic IP | 3 |
+| DB | RDS MySQL, DB 서브넷 그룹 | 2 |
+| 스토리지 | 업로드 S3, 버전 관리, 암호화, 공개 차단, 소유권, 수명 주기 | 6 |
+| 이미지 저장소 | 백엔드와 AI ECR | 2 |
+| 권한 | IAM 역할, 정책, 인스턴스 프로파일, GitHub OIDC | 20 |
+| 환경 설정 | 백엔드와 AI Secrets Manager 메타데이터 | 2 |
 | **합계** | | **46** |
 
-EC2 루트 EBS 설정은 EC2 resource 내부에서 관리합니다. Secret의 값, DB 레코드, S3 업로드 파일은 Terraform 코드에 포함하지 않았습니다.
+EC2 루트 EBS는 EC2 설정에 포함했습니다. Secret 값과 DB 데이터, S3 업로드 파일은 코드에 넣지 않았습니다. Cloudflare Workers와 서버 내부의 Docker, Nginx, CloudWatch Agent 설정은 별도로 관리합니다. 공용 SSM 로그 그룹과 일부 AWS 기본 자원도 이번 범위에서 제외했습니다.
 
-Cloudflare Workers, 서버 내부 Docker·Nginx·CloudWatch Agent 설정, 공용 SSM 로그 그룹과 일부 AWS 기본 자원은 이번 인수 범위에서 제외했습니다. AWS 관리형 KMS 키와 기본 RDS parameter/option group은 기존 설정을 참조합니다.
-
-## 코드와 state 구성
+## 코드 구성
 
 ~~~text
 terraform/
-├── bootstrap/              # state 저장소 구성
+├── bootstrap/          # state 저장소 설정
 │   ├── main.tf
-│   ├── backend.tf
-│   └── .terraform.lock.hcl
+│   └── backend.tf
 └── environments/
-    └── prod/               # 기존 운영 자원 46개
+    └── prod/           # 기존 운영 자원 설정
         ├── network.tf
         ├── security.tf
         ├── compute.tf
@@ -58,98 +43,79 @@ terraform/
         ├── backend.tf
         ├── providers.tf
         ├── versions.tf
-        ├── outputs.tf
-        └── .terraform.lock.hcl
+        └── outputs.tf
 ~~~
 
-같은 실행 폴더의 .tf 파일들은 함께 읽힙니다. 파일 분리는 관리 영역을 구분하기 위한 구성입니다.
+영역별로 파일을 나눴으며, 같은 폴더의 .tf 파일은 함께 실행됩니다. 두 실행 폴더의 .terraform.lock.hcl로 provider 버전을 고정합니다.
 
-| state key | 관리 대상 |
+state는 코드와 실제 AWS 자원을 연결하는 관리 정보입니다. 팀이 같은 state를 사용하도록 업로드 버킷과 별도의 S3 버킷에 저장했습니다.
+
+| S3 state 경로 | 관리 대상 |
 |---|---|
 | memme/prod/terraform.tfstate | 기존 운영 자원 46개 |
-| memme/bootstrap/terraform.tfstate | 신규 state S3 버킷 및 저장소 설정 5개 |
+| memme/bootstrap/terraform.tfstate | 신규 state 버킷과 관련 설정 5개 |
 
-두 state는 전용 S3 버킷에 보관합니다. 기존 업로드 S3와는 별도 저장소입니다.
+state 버킷에는 AES256 암호화, 버전 관리, 공개 차단, HTTPS 강제 정책을 적용했습니다. 동시 실행은 S3 lockfile로 제어합니다.
 
-- AES256 기본 암호화
-- 버전 관리 활성화
-- 공개 접근 차단 4개 옵션 모두 활성화
-- HTTPS가 아닌 요청을 거부하는 정책
-- S3 lockfile을 통한 state 잠금
+## 적용 과정과 결과
 
-## 기존 환경 연결 과정
+1. AWS에서 현재 설정과 자원 ID를 조회했습니다.
+2. Terraform 코드를 작성하고 fmt와 validate로 검사했습니다.
+3. 전용 S3 저장소를 만든 뒤 원격 state를 연결했습니다.
+4. plan에서 기존 자원 46개만 import되고, 생성, 수정, 삭제가 없는지 확인했습니다.
+5. 저장한 계획을 적용하고 다시 plan을 실행했습니다.
 
-1. AWS 조회 API로 현재 자원, 설정, import 대상 ID를 수집했습니다.
-2. Terraform 코드를 네트워크·컴퓨팅·DB·스토리지·권한 등으로 분리했습니다.
-3. fmt와 validate로 형식과 구문을 검사했습니다.
-4. 연결 전 plan에서 **46개 import, 기존 자원 생성·수정·삭제 0개**인지 확인했습니다.
-5. 전용 state S3 버킷과 설정 5개를 만들고 bootstrap state를 이관했습니다.
-6. 운영 폴더의 S3 backend를 연결하고, 최신 plan을 다시 검사한 뒤 저장된 계획을 적용했습니다.
-7. 연결 후 plan, state 목록, S3 저장 상태와 보호 설정을 검증했습니다.
+2026년 10월 6일 14:48 KST, AWS CloudShell에서 아래 결과를 확인했습니다.
 
-모든 관리 자원에 prevent_destroy=true를 넣고, RDS의 기존 삭제 보호와 S3의 force_destroy=false를 유지했습니다. 다만 resource 구문을 코드에서 제거하면 prevent_destroy도 함께 사라지므로, 삭제 계획 검토는 계속 필요합니다.
-
-## 6. 검증 결과
-
-**2026-10-06 14:48 KST, AWS CloudShell 인증 환경에서 확인했습니다.**
-
-| 검증 항목 | 결과 |
+| 확인 항목 | 결과 |
 |---|---|
-| 기존 운영 자원 등록 | 46개 import 완료 |
-| import 적용에 따른 기존 자원 생성·수정·삭제 | 모두 0개 |
-| 연결 후 운영 plan | No changes, exit code 0 |
-| 연결 후 bootstrap plan | No changes, exit code 0 |
-| 운영 state 목록 | 수집한 대상 46개와 정확히 일치 |
-| bootstrap state 목록 | 신규 저장소 설정 5개 |
-| 원격 state 저장 | 두 key의 AES256 암호화와 Version ID 확인 |
-| 저장소 보호 | 버전 관리·공개 차단·HTTPS 강제 확인 |
-| 잠금 해제 | 검증 종료 후 남은 lockfile 없음 |
-| 코드 일치 | 로컬과 CloudShell의 운영 .tf 13개 지문 일치 |
-| 형식·구문 검사 | 운영·bootstrap 모두 통과 |
-
-실제 적용 로그:
+| 기존 자원 연결 | 46개 import 완료 |
+| 기존 자원 생성, 수정, 삭제 | 모두 0개 |
+| 운영 환경과 state 저장소의 plan | 모두 No changes, 종료 코드 0 |
+| state 목록 | 운영 46개, 저장소 설정 5개 |
+| 원격 저장소 | 암호화, 버전 관리, 공개 차단, HTTPS 강제 확인 |
+| 코드 검사 | fmt와 validate 통과, 로컬과 CloudShell의 운영 .tf 13개 일치 |
 
 ~~~text
 Apply complete! Resources: 46 imported, 0 added, 0 changed, 0 destroyed.
 ~~~
 
-DB 데이터, 기존 S3 업로드 파일, Secret 값은 조회하거나 변경하지 않았습니다. 이 결과는 검증 시점의 구성 일치를 뜻하며, 이후 변경 작업에서도 plan을 다시 확인해야 합니다.
+기존 서버 설정과 DB 데이터, S3 업로드 파일은 변경하지 않았습니다. 새로 생성한 자원은 state 저장소와 관련 설정 5개입니다.
 
-## 이후 사용 방법
+## 운영 방법
 
-AWS에 인증된 터미널에서 코드 최상위 폴더를 기준으로 실행합니다. Terraform 설치와 AWS 인증은 별개이며, 팀원이 실행하려면 자원과 원격 state에 대한 적절한 권한이 필요합니다.
+AWS 인증을 마친 터미널에서 코드 최상위 폴더를 기준으로 실행합니다.
 
 ~~~sh
 terraform -chdir=terraform/environments/prod init
 terraform -chdir=terraform/environments/prod fmt -check
 terraform -chdir=terraform/environments/prod validate
 terraform -chdir=terraform/environments/prod state list
-terraform -chdir=terraform/environments/prod plan
+terraform -chdir=terraform/environments/prod plan -out=change.tfplan
 ~~~
 
-인프라 변경 순서는 **코드 수정 → plan 검토 → 검토한 계획 apply → 결과 확인**입니다.
+plan에서 생성, 수정, 삭제 대상을 확인한 뒤 저장한 계획을 적용합니다.
 
 ~~~sh
-terraform -chdir=terraform/environments/prod plan -out=change.tfplan
-# 생성·수정·삭제 대상을 검토한 뒤 실행
 terraform -chdir=terraform/environments/prod apply change.tfplan
 ~~~
 
-이미 연결된 자원은 다시 import할 필요가 없습니다. 앱 코드는 기존 CI/CD로 배포하고, Terraform은 AWS 인프라 설정을 관리합니다.
+이미 연결한 자원은 다시 import하지 않습니다. 앱 배포는 기존 CI/CD를 사용합니다.
 
-Git에는 .tf 코드, .terraform.lock.hcl, 설명 문서를 남깁니다. 실제 state, plan 파일, .terraform/ 폴더, 비밀번호·토큰과 Secret 값은 올리지 않습니다. 코드 파일은 현재 작업 산출물에 있으며, Cloud 저장소 코드 영역의 커밋·푸시는 별도 작업입니다.
+- Git에 포함: .tf 코드, .terraform.lock.hcl, 문서
+- Git에서 제외: state, plan 파일, .terraform/ 폴더, 비밀번호와 토큰
 
-## 한계와 다음 단계
+자원에는 prevent_destroy=true를 설정했고, RDS 삭제 보호와 S3의 force_destroy=false를 유지했습니다. 다만 코드에서 resource 자체를 지우면 prevent_destroy도 사라지므로 삭제 계획을 반드시 확인합니다.
 
-- 현재 코드의 목적은 **기존 운영 환경 인수**입니다. 새 환경을 그대로 복제하는 용도로 사용하려면 일부 기존 ID 참조를 정리해야 합니다.
-- 보안 그룹 사이의 양방향 참조는 기존 상대 SG ID를 사용합니다. 새 환경 생성용으로 확장할 때는 규칙을 별도 resource로 분리하는 작업이 필요합니다.
-- ECS 또는 EC2 Auto Scaling 확장 구성은 후속 작업입니다.
-- RDS → EC2 MySQL 데이터 이전, 변경분 동기화, 읽기·쓰기 중단 없는 전환은 아직 수행하지 않았습니다. IaC 연결 완료와 데이터 마이그레이션 완료는 별개입니다.
+## 다음 작업
 
-**성과:** 기존 AWS 운영 자원 46개를 변경 없이 Terraform 관리에 연결하고, 원격 state와 검증 절차를 마련했습니다. 이후 인프라 변경을 코드와 plan으로 검토할 수 있는 기반을 구축했습니다.
+- 새 환경에서도 사용할 수 있도록 기존 자원 ID 참조를 정리하고, 보안 그룹 규칙을 별도 리소스로 분리
+- ECS 또는 EC2 Auto Scaling 확장 구성 추가
+- RDS에서 EC2 MySQL로 데이터 이전 및 변경분 동기화, 전환 과정 검증
 
-## 참고 자료
+현재 완료한 작업은 기존 인프라의 Terraform 연결입니다. DB 마이그레이션과 확장 구성은 아직 진행하지 않았습니다.
 
-- [Terraform 기존 자원 import](https://developer.hashicorp.com/terraform/language/import)
-- [기존 자원의 Terraform 코드 생성](https://developer.hashicorp.com/terraform/language/import/generating-configuration)
+## 참고
+
+- [Terraform import](https://developer.hashicorp.com/terraform/language/import)
 - [S3 backend와 state 잠금](https://developer.hashicorp.com/terraform/language/backend/s3)
