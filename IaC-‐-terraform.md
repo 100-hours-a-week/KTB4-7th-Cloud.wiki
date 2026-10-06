@@ -61,30 +61,9 @@ state는 코드와 실제 AWS 자원을 연결하는 관리 정보입니다.
 
 state 버킷에는 AES256 암호화, 버전 관리, 공개 차단, HTTPS 강제 정책을 적용했습니다. 동시 실행은 S3 lockfile로 제어합니다.
 
-## 적용 과정과 결과
+## 적용 과정
 
-1. AWS에서 현재 설정과 자원 ID를 조회했습니다.
-2. Terraform 코드를 작성하고 fmt와 validate로 검사했습니다.
-3. 전용 S3 저장소를 만든 뒤 원격 state를 연결했습니다.
-4. plan에서 기존 자원 46개만 import되고, 생성, 수정, 삭제가 없는지 확인했습니다.
-5. 저장한 계획을 적용하고 다시 plan을 실행했습니다.
 
-2026년 10월 6일 14:48 KST, AWS CloudShell에서 아래 결과를 확인했습니다.
-
-| 확인 항목 | 결과 |
-|---|---|
-| 기존 자원 연결 | 46개 import 완료 |
-| 기존 자원 생성, 수정, 삭제 | 모두 0개 |
-| 운영 환경과 state 저장소의 plan | 모두 No changes, 종료 코드 0 |
-| state 목록 | 운영 46개, 저장소 설정 5개 |
-| 원격 저장소 | 암호화, 버전 관리, 공개 차단, HTTPS 강제 확인 |
-| 코드 검사 | fmt와 validate 통과, 로컬과 CloudShell의 운영 .tf 13개 일치 |
-
-~~~text
-Apply complete! Resources: 46 imported, 0 added, 0 changed, 0 destroyed.
-~~~
-
-기존 서버 설정과 DB 데이터, S3 업로드 파일은 변경하지 않았습니다. 새로 생성한 자원은 state 저장소와 관련 설정 5개입니다.
 
 ## 운영 방법
 
