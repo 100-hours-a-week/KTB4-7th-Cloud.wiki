@@ -59,8 +59,7 @@ state는 코드와 실제 AWS 자원을 연결하는 관리 정보입니다.
 | memme/prod/terraform.tfstate | 기존 운영 자원 |
 | memme/bootstrap/terraform.tfstate | 신규 state 버킷과 관련 설정 |
 
-state 버킷에는 AES256 암호화, 버전 관리, 공개 차단, HTTPS 강제 정책을 적용했습니다. 동시 실행은 S3 lockfile로 제어합니다.
-
+state 버킷에는 AES256 암호화, 버전 관리, 공개 차단, HTTPS 강제 정책을 적용했습니다.
 
 ## 적용 방법
 
