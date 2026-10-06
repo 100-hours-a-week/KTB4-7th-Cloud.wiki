@@ -38,9 +38,9 @@ terraform/
     └── prod/               # 운영 AWS 자원 설정
         ├── network.tf        # VPC, 서브넷, 라우팅, 인터넷 연결
         ├── security.tf       # 보안 그룹과 허용 포트
-        ├── compute.tf        # Backend·AI EC2, 루트 디스크, 고정 IP
+        ├── compute.tf        # Backend/AI EC2, 루트 디스크, 고정 IP
         ├── database.tf       # RDS MySQL과 DB 서브넷 설정
-        ├── storage.tf        # 업로드용 S3와 보안·보관 설정
+        ├── storage.tf        # 업로드용 S3와 보안,보관 설정
         ├── registry.tf       # Backend/AI 이미지 저장소 ECR
         ├── iam.tf            # EC2와 GitHub Actions의 AWS 접근 권한
         ├── secrets.tf        # Secrets Manager 설정 (비밀값 제외)
