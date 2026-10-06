@@ -119,7 +119,3 @@ terraform -chdir=terraform/environments/prod apply change.tfplan
 
 현재 완료한 작업은 기존 인프라의 Terraform 연결입니다. DB 마이그레이션과 확장 구성은 아직 진행하지 않았습니다.
 
-## 참고
-
-- [Terraform import](https://developer.hashicorp.com/terraform/language/import)
-- [S3 backend와 state 잠금](https://developer.hashicorp.com/terraform/language/backend/s3)
