@@ -106,16 +106,9 @@ terraform -chdir=terraform/environments/prod apply change.tfplan
 
 이미 연결한 자원은 다시 import하지 않습니다. 앱 배포는 기존 CI/CD를 사용합니다.
 
-- Git에 포함: .tf 코드, .terraform.lock.hcl, 문서
-- Git에서 제외: state, plan 파일, .terraform/ 폴더, 비밀번호와 토큰
 
-자원에는 prevent_destroy=true를 설정했고, RDS 삭제 보호와 S3의 force_destroy=false를 유지했습니다. 다만 코드에서 resource 자체를 지우면 prevent_destroy도 사라지므로 삭제 계획을 반드시 확인합니다.
+## 이후
 
-## 다음 작업
+현재 완료한 작업은 v1 기준 인프라의 Terraform 연결입니다. v2 기준 DB 마이그레이션과 확장 구성은 아직 진행하지 않았습니다.
 
-- 새 환경에서도 사용할 수 있도록 기존 자원 ID 참조를 정리하고, 보안 그룹 규칙을 별도 리소스로 분리
-- ECS 또는 EC2 Auto Scaling 확장 구성 추가
-- RDS에서 EC2 MySQL로 데이터 이전 및 변경분 동기화, 전환 과정 검증
-
-현재 완료한 작업은 기존 인프라의 Terraform 연결입니다. DB 마이그레이션과 확장 구성은 아직 진행하지 않았습니다.
 
