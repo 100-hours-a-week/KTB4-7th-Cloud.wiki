@@ -15,3 +15,7 @@
 
 - **[부하테스트 보고서 양식](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/%EB%B6%80%ED%95%98-%ED%85%8C%EC%8A%A4%ED%8A%B8-%EA%B2%B0%EA%B3%BC-%C2%B7%EB%B3%91%EB%AA%A9-%EB%B6%84%EC%84%9D-%EB%B3%B4%EA%B3%A0%EC%84%9C)** — 실행 조건, 측정값, 개선 전후 결과를 남기는 양식입니다.
 - **[조사 및 설계 결정 로그](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-%EC%A1%B0%EC%82%AC-%EB%B0%8F-%EC%84%A4%EA%B3%84-%EA%B2%B0%EC%A0%95-%EB%A1%9C%EA%B7%B8)** — 비교한 대안과 선택 이유를 기록합니다.
+
+## 인프라 관리
+
+- **[Terraform IaC 도입 및 기존 AWS 자원 관리](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/Terraform-IaC-%EB%8F%84%EC%9E%85-%EB%B0%8F-%EA%B8%B0%EC%A1%B4-AWS-%EC%9E%90%EC%9B%90-%EA%B4%80%EB%A6%AC)** — 기존 자원 46개 코드화, S3 원격 state 연결, 변경 없는 인수 검증과 이후 사용 방법을 기록했습니다.
