@@ -77,7 +77,7 @@ terraform -chdir=terraform/environments/prod plan -out=change.tfplan   # AWS 변
 plan에서 생성, 수정, 삭제 대상을 확인한 뒤 저장한 계획을 적용합니다.
 
 ~~~sh
-terraform -chdir=terraform/environments/prod apply change.tfplan
+terraform -chdir=terraform/environments/prod apply change.tfplan  # 저장한 변경 계획을 실제 AWS 자원에 적용
 ~~~
 
 이미 연결한 자원은 다시 import하지 않습니다. 앱 배포는 기존 CI/CD를 사용합니다.
