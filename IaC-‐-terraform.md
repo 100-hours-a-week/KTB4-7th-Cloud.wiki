@@ -31,24 +31,24 @@ Secret 값과 DB 데이터, S3 업로드 파일은 노출 방지를 위해 코�
 
 ~~~text
 terraform/
-├── bootstrap/          # state 저장소 설정
-│   ├── main.tf
-│   └── backend.tf
+├── bootstrap/              # state 저장소 설정
+│   ├── main.tf               # state용 S3 생성, 암호화 및 접근 제한
+│   └── backend.tf            # bootstrap state의 S3 저장 위치
 └── environments/
-    └── prod/           # 기존 운영 자원 설정
-        ├── network.tf
-        ├── security.tf
-        ├── compute.tf
-        ├── database.tf
-        ├── storage.tf
-        ├── registry.tf
-        ├── iam.tf
-        ├── secrets.tf
-        ├── imports.tf
-        ├── backend.tf
-        ├── providers.tf
-        ├── versions.tf
-        └── outputs.tf
+    └── prod/               # 운영 AWS 자원 설정
+        ├── network.tf        # VPC, 서브넷, 라우팅, 인터넷 연결
+        ├── security.tf       # 보안 그룹과 허용 포트
+        ├── compute.tf        # Backend·AI EC2, 루트 디스크, 고정 IP
+        ├── database.tf       # RDS MySQL과 DB 서브넷 설정
+        ├── storage.tf        # 업로드용 S3와 보안·보관 설정
+        ├── registry.tf       # Backend/AI 이미지 저장소 ECR
+        ├── iam.tf            # EC2와 GitHub Actions의 AWS 접근 권한
+        ├── secrets.tf        # Secrets Manager 설정 (비밀값 제외)
+        ├── imports.tf        # 기존 AWS 자원을 Terraform에 연결
+        ├── backend.tf        # 운영 state의 S3 저장 위치
+        ├── providers.tf      # AWS 계정과 리전 설정
+        ├── versions.tf       # Terraform과 AWS Provider 버전 지정
+        └── outputs.tf        # 서버 ID, DB 주소, S3 이름 출력
 ~~~
 state는 코드와 실제 AWS 자원을 연결하는 관리 정보입니다. 
 
