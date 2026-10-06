@@ -70,11 +70,11 @@ state 버킷에는 AES256 암호화, 버전 관리, 공개 차단, HTTPS 강제 
 AWS 인증을 마친 터미널에서 코드 최상위 폴더를 기준으로 실행합니다.
 
 ~~~sh
-terraform -chdir=terraform/environments/prod init
-terraform -chdir=terraform/environments/prod fmt -check
-terraform -chdir=terraform/environments/prod validate
-terraform -chdir=terraform/environments/prod state list
-terraform -chdir=terraform/environments/prod plan -out=change.tfplan
+terraform -chdir=terraform/environments/prod init   # 필요한 도구 설치 및 S3 state 연결
+terraform -chdir=terraform/environments/prod fmt -check   # 코드 형식 확인
+terraform -chdir=terraform/environments/prod validate   # 코드 문법과 설정 오류 확인
+terraform -chdir=terraform/environments/prod state list   # Terraform이 관리 중인 자원 목록 확인
+terraform -chdir=terraform/environments/prod plan -out=change.tfplan   # AWS 변경 사항을 미리 확인하고 저장
 ~~~
 
 plan에서 생성, 수정, 삭제 대상을 확인한 뒤 저장한 계획을 적용합니다.
