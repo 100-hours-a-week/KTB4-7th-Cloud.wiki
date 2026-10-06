@@ -13,8 +13,6 @@ Terraform을 이용하면 기존 운영 자원을 유지하면서 변경 내용�
 
 ## 관리 범위
 
-기존 자원 46개를 연결했습니다. 개수에는 서버뿐 아니라 IAM 정책과 S3 설정 등 개별 Terraform 리소스가 포함됩니다.
-
 | 구분 | 관리 대상 | 개수 |
 |---|---|---:|
 | 네트워크 | VPC, 서브넷, 인터넷 게이트웨이, 라우팅 테이블과 연결 | 8 |
@@ -27,7 +25,7 @@ Terraform을 이용하면 기존 운영 자원을 유지하면서 변경 내용�
 | 환경 설정 | 백엔드와 AI Secrets Manager 메타데이터 | 2 |
 | **합계** | | **46** |
 
-EC2 루트 EBS는 EC2 설정에 포함했습니다. Secret 값과 DB 데이터, S3 업로드 파일은 코드에 넣지 않았습니다. Cloudflare Workers와 서버 내부의 Docker, Nginx, CloudWatch Agent 설정은 별도로 관리합니다. 공용 SSM 로그 그룹과 일부 AWS 기본 자원도 이번 범위에서 제외했습니다.
+Secret 값과 DB 데이터, S3 업로드 파일은 노출 방지를 위해 코드에 넣지 않았습니다. Cloudflare Workers와 서버 내부의 Docker, Nginx, CloudWatch Agent 설정은 별도로 기본 배포 코드에 작성되어 있어서 제외했습니다. 
 
 ## 코드 구성
 
