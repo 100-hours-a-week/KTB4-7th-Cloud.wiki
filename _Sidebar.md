@@ -12,4 +12,4 @@
 - [[SLI-1 부하테스트 결과 및 보고서|https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/SLI%E2%80%901-%EB%B6%80%ED%95%98%ED%85%8C%EC%8A%A4%ED%8A%B8-%EA%B2%B0%EA%B3%BC-%EB%B0%8F-%EB%B3%B4%EA%B3%A0%EC%84%9C]]
 
 ### 인프라 관리
-- [Terraform IaC](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/Terraform-IaC)
+- [IaC - terraform](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/IaC-%E2%80%90-terraform)
