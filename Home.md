@@ -18,4 +18,4 @@
 
 ## 인프라 관리
 
-- **[Terraform IaC 도입 및 기존 AWS 자원 관리](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/Terraform-IaC-%EB%8F%84%EC%9E%85-%EB%B0%8F-%EA%B8%B0%EC%A1%B4-AWS-%EC%9E%90%EC%9B%90-%EA%B4%80%EB%A6%AC)** — 기존 자원 46개 코드화, S3 원격 state 연결, 변경 없는 인수 검증과 이후 사용 방법을 기록했습니다.
+- **[IaC - Terraform](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/Terraform-IaC-%EB%8F%84%EC%9E%85-%EB%B0%8F-%EA%B8%B0%EC%A1%B4-AWS-%EC%9E%90%EC%9B%90-%EA%B4%80%EB%A6%AC)** — 기존 자원 46개 코드화, S3 원격 state 연결, 변경 없는 인수 검증과 이후 사용 방법을 기록했습니다.
