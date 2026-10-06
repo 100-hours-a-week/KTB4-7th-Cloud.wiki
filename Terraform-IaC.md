@@ -1,4 +1,4 @@
-## 1. 도입 배경과 목표
+## 도입 배경과 목표
 
 기존에는 AWS 콘솔에서 EC2, RDS, S3, 네트워크 등을 직접 설정하고 관리했습니다. v1 에서는 운영 중인 자원은 있었지만, 실제 구성을 코드로 확인하고 변경 이력을 남길 수 있는 IaC 작성을 하지 않았습니다.
 
@@ -8,7 +8,7 @@
 - 팀이 같은 관리 정보를 사용하는 원격 state 구성
 - 기존 서버와 DB, 데이터를 유지하며 관리 방식 전환
 
-## 2. 관리 방식
+## 관리 방식
 
 Terraform의 **import**를 사용했습니다. import는 이미 존재하는 AWS 자원을 Terraform의 관리 목록에 등록하는 작업입니다. 기존 자원을 삭제하거나 다시 생성하는 작업이 아닙니다.
 
@@ -16,7 +16,7 @@ Terraform의 **import**를 사용했습니다. import는 이미 존재하는 AWS
 
 관리 정보는 팀이 같은 state를 사용할 수 있도록 S3 backend에 저장했습니다. 동시 실행 충돌을 막기 위해 S3 lockfile을 사용합니다.
 
-## 3. 코드화 범위
+## 코드화 범위
 
 기존 운영 자원 **46개**를 등록했습니다. 아래 개수는 서버 대수만이 아니라 정책·버킷 설정 등 Terraform에서 개별 관리하는 resource 수입니다.
 
@@ -36,7 +36,7 @@ EC2 루트 EBS 설정은 EC2 resource 내부에서 관리합니다. Secret의 �
 
 Cloudflare Workers, 서버 내부 Docker·Nginx·CloudWatch Agent 설정, 공용 SSM 로그 그룹과 일부 AWS 기본 자원은 이번 인수 범위에서 제외했습니다. AWS 관리형 KMS 키와 기본 RDS parameter/option group은 기존 설정을 참조합니다.
 
-## 4. 코드와 state 구성
+## 코드와 state 구성
 
 ~~~text
 terraform/
@@ -77,7 +77,7 @@ terraform/
 - HTTPS가 아닌 요청을 거부하는 정책
 - S3 lockfile을 통한 state 잠금
 
-## 5. 기존 환경 연결 과정
+## 기존 환경 연결 과정
 
 1. AWS 조회 API로 현재 자원, 설정, import 대상 ID를 수집했습니다.
 2. Terraform 코드를 네트워크·컴퓨팅·DB·스토리지·권한 등으로 분리했습니다.
@@ -115,7 +115,7 @@ Apply complete! Resources: 46 imported, 0 added, 0 changed, 0 destroyed.
 
 DB 데이터, 기존 S3 업로드 파일, Secret 값은 조회하거나 변경하지 않았습니다. 이 결과는 검증 시점의 구성 일치를 뜻하며, 이후 변경 작업에서도 plan을 다시 확인해야 합니다.
 
-## 7. 이후 사용 방법
+## 이후 사용 방법
 
 AWS에 인증된 터미널에서 코드 최상위 폴더를 기준으로 실행합니다. Terraform 설치와 AWS 인증은 별개이며, 팀원이 실행하려면 자원과 원격 state에 대한 적절한 권한이 필요합니다.
 
@@ -139,7 +139,7 @@ terraform -chdir=terraform/environments/prod apply change.tfplan
 
 Git에는 .tf 코드, .terraform.lock.hcl, 설명 문서를 남깁니다. 실제 state, plan 파일, .terraform/ 폴더, 비밀번호·토큰과 Secret 값은 올리지 않습니다. 코드 파일은 현재 작업 산출물에 있으며, Cloud 저장소 코드 영역의 커밋·푸시는 별도 작업입니다.
 
-## 8. 한계와 다음 단계
+## 한계와 다음 단계
 
 - 현재 코드의 목적은 **기존 운영 환경 인수**입니다. 새 환경을 그대로 복제하는 용도로 사용하려면 일부 기존 ID 참조를 정리해야 합니다.
 - 보안 그룹 사이의 양방향 참조는 기존 상대 SG ID를 사용합니다. 새 환경 생성용으로 확장할 때는 규칙을 별도 resource로 분리하는 작업이 필요합니다.
