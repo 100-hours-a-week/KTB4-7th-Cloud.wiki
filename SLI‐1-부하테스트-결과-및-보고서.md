@@ -85,7 +85,6 @@ Backend 직접 호출은 새 TCP 연결을 만드는 조건에서도 모두 정�
 ### 원인 후보
 
 SYN_SENT는 TCP 연결 요청을 보낸 뒤 응답을 기다리는 상태다. 
-Mac의 Docker 컨테이너는 Linux VM 안에서 실행되고 호스트 통신은 Docker Desktop의 네트워크 처리 계층을 거친다. 따라서 Backend 직접 호출과 컨테이너에서 호출하는 경로가 다르다. [Docker 네트워크 문서](https://docs.docker.com/desktop/features/networking/)
 
 | 원인 후보 | 확인할 내용 |
 |---|---|
@@ -94,12 +93,12 @@ Mac의 Docker 컨테이너는 Linux VM 안에서 실행되고 호스트 통신�
 | Nginx의 Backend 주소 설정 | 실제 접속 IP와 포트, 여러 주소 중 일부에서만 실패하는지 |
 | 새 연결 수용 한계 | Backend나 중간 네트워크 계층에서 연결 대기가 쌓이는지 |
 
-**우선 확인할 대상은 Docker Desktop을 거치는 통신 경로다.** Nginx 경유에서만 실패했고, Backend 직접 호출은 매 요청 새 TCP 연결을 만드는 조건에서도 성공했다. 다만 현재 결과만으로 Docker 오류나 방화벽 문제를 확정할 수는 없다.
+Nginx 경유에서만 실패했고, Backend 직접 호출은 매 요청 새 TCP 연결을 만드는 조건에서도 성공했기 때문에 **우선 Docker Desktop을 거치는 통신 경로를 확인한다.**
 
 ### 다음 검증
 
 1. Mac에서 Nginx를 직접 실행하고 같은 Backend, 계정, 데이터와 5 RPS, 10분 조건으로 비교한다. 실패가 사라지는지 확인해 Docker 경로의 영향을 좁힌다.
 2. 실패 구간의 TCP 패킷을 수집해 연결 요청(SYN)이 Mac에 도착하는지, 연결 응답(SYN-ACK)이 돌아오는지 확인한다.
-3. VPN과 방화벽의 Docker 관련 설정 및 차단 로그를 확인한다. 변경 전후에는 같은 조건으로 재시험한다.
+3. 문제가 없을 시 다음 후보 검사한다.
 
 아직 검증을 실행하지는 않았음.
