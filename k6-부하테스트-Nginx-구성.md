@@ -83,19 +83,3 @@ k6 run만 실행하면 수집기는 시작되지 않는다. 실행이 끝나면 
 ~~~bash
 docker compose -f tests/k6/nginx/compose.yaml logs -f --tail=0 k6-nginx
 ~~~
-
-## 타임아웃 추가 검증
-
-초기 Load에서 43건의 타임아웃과 동일한 건수의 Nginx 499가 발생했다. 2026-10-02 13:31~13:53 KST에 같은 Backend 프로세스, 계정, 매출 데이터로 호출 경로를 비교했다.
-
-- 공통 조건은 5 RPS, 사전 VU 10명, 최대 30명, 요청 타임아웃 10초다.
-- Nginx 경유와 Backend 직접 호출은 각각 10분, 직접 호출에서 매 요청 새 TCP 연결을 만드는 조건은 2분 실행했다.
-- X-Diagnostic-ID로 k6, Nginx, Backend 로그를 연결했다.
-- 초기 로그에 없던 upstream_connect_time, upstream_header_time을 추가하고 Backend 요청 도착과 처리 종료 시각을 기록했다.
-- Nginx 컨테이너에서 Backend 방향 TCP 소켓 상태를 약 1초마다 수집했다.
-
-추가 검증에서 Nginx 경유는 2,993건 중 72건이 타임아웃으로 실패했다. Backend 직접 호출은 3,000건, 새 TCP 연결 조건은 601건 모두 정상 완료했다.
-
-실패 72건은 Backend 도착 기록이 없었고 연결 완료 시간도 기록되지 않았다. Backend 방향 소켓에서 SYN_SENT가 관측돼, 컨테이너에서 Mac의 Backend로 TCP 연결을 수립하는 구간을 우선 조사 대상으로 정했다. 소켓 자료는 실패 전체와 일대일로 연결한 결과가 아니며 세부 원인은 아직 확정하지 않았다.
-
-각 로그의 시간대를 맞춰 비교한다. 초기 테스트는 같은 시간대의 지표로 비교했고, 추가 검증은 X-Diagnostic-ID로 요청을 연결했다. 
