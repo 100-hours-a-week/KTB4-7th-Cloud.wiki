@@ -7,7 +7,7 @@ k6 → Nginx(127.0.0.1:8088)
    → 로컬 Backend(host.docker.internal:8080)
 ~~~
 
-Nginx는 Docker로 실행하고 8088 포트는 로컬에만 공개했다. 수집기는 실행 중인 Backend JVM에 연결한다.
+Nginx는 Docker로 실행하고 8088 포트는 로컬에만 공개했다.
 
 | 파일 | 역할 |
 |---|---|
@@ -15,11 +15,9 @@ Nginx는 Docker로 실행하고 8088 포트는 로컬에만 공개했다. 수집
 | tests/k6/nginx/nginx.conf | Backend 프록시와 JSON 접근 로그 설정 |
 | tests/k6/sales-analysis.js | Q1, Q2 조회와 응답 검증 |
 | local-k6-monitor/LocalMonitor.java | Backend JVM 자원과 스레드 상태 수집 |
-| local-k6-monitor/run.sh | 수집기와 k6 실행, 결과 저장 |
+| local-k6-monitor/run.sh | k6 실행, 결과 저장 |
 
-## 초기 테스트 실행
-
-Backend가 8080에서 실행 중이어야 한다. 수집기는 현재 Mac의 개인 작업 폴더에 있으며 Java 25 환경에서 사용했다. Backend 실행과 인증 준비는 [k6 터미널 실행 방법](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/k6-%ED%84%B0%EB%AF%B8%EB%84%90-%EC%8B%A4%ED%96%89-%EB%B0%A9%EB%B2%95)을 참고한다.
+## 테스트 실행
 
 ### 1. Nginx 실행
 
@@ -100,6 +98,4 @@ docker compose -f tests/k6/nginx/compose.yaml logs -f --tail=0 k6-nginx
 
 실패 72건은 Backend 도착 기록이 없었고 연결 완료 시간도 기록되지 않았다. Backend 방향 소켓에서 SYN_SENT가 관측돼, 컨테이너에서 Mac의 Backend로 TCP 연결을 수립하는 구간을 우선 조사 대상으로 정했다. 소켓 자료는 실패 전체와 일대일로 연결한 결과가 아니며 세부 원인은 아직 확정하지 않았다.
 
-각 로그의 시간대를 맞춰 비교한다. 초기 테스트는 같은 시간대의 지표로 비교했고, 추가 검증은 X-Diagnostic-ID로 요청을 연결했다. k6와 Nginx 응답시간의 차이를 그대로 네트워크 시간으로 해석하지 않는다.
-
-측정값과 목표 대비 판정은 [SLI-1 부하테스트 결과 및 보고서](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/SLI%E2%80%901-%EB%B6%80%ED%95%98%ED%85%8C%EC%8A%A4%ED%8A%B8-%EA%B2%B0%EA%B3%BC-%EB%B0%8F-%EB%B3%B4%EA%B3%A0%EC%84%9C)에 정리했다.
+각 로그의 시간대를 맞춰 비교한다. 초기 테스트는 같은 시간대의 지표로 비교했고, 추가 검증은 X-Diagnostic-ID로 요청을 연결했다. 
