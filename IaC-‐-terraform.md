@@ -156,18 +156,18 @@ Apply complete! Resources: 46 imported, 0 added, 0 changed, 0 destroyed.
 이미 연결한 자원은 다시 import하지 않습니다. AWS 인증과 backend 접근 권한을 갖춘 환경에서 저장소 루트를 기준으로 실행합니다.
 
 ```sh
-terraform -chdir=terraform/environments/prod init                   # Provider 설치 및 원격 state 연결
-terraform -chdir=terraform/environments/prod fmt -check             # 코드 형식 검사
-terraform -chdir=terraform/environments/prod validate               # 문법과 설정 유효성 검사
-terraform -chdir=terraform/environments/prod state list             # 현재 관리 중인 자원 주소 확인
-terraform -chdir=terraform/environments/prod plan -out=change.tfplan# 변경 계획을 확인하고 파일로 저장
+terraform -chdir=terraform/environments/prod init                     # Provider 설치 및 원격 state 연결
+terraform -chdir=terraform/environments/prod fmt -check               # 코드 형식 검사
+terraform -chdir=terraform/environments/prod validate                 # 문법과 설정 유효성 검사
+terraform -chdir=terraform/environments/prod state list               # 현재 관리 중인 자원 주소 확인
+terraform -chdir=terraform/environments/prod plan -out=change.tfplan  # 변경 계획을 확인하고 파일로 저장
 ```
 
 plan의 대상과 변경 내용을 검토한 뒤 저장한 계획을 적용합니다.
 
 ```sh
-terraform -chdir=terraform/environments/prod apply change.tfplan    # 검토한 계획을 그대로 적용
-terraform -chdir=terraform/environments/prod plan -detailed-exitcode# 적용 후 차이 확인: 0 없음 / 2 있음 / 1 오류
+terraform -chdir=terraform/environments/prod apply change.tfplan      # 검토한 계획을 그대로 적용
+terraform -chdir=terraform/environments/prod plan -detailed-exitcode  # 적용 후 차이 확인: 0 없음 / 2 있음 / 1 오류
 ```
 
 마지막 명령의 exit 0은 변경 없음, 2는 변경 있음, 1은 오류입니다. 초기 연결 때의 변경 0개 조건과 이후 의도한 인프라 변경은 구분해서 검토합니다.
