@@ -9,7 +9,7 @@
 | 1초 이내 정상 완료율 | 99% 이상 | 평균에 가려지는 일부 요청의 긴 지연을 제한한다. |
 | 평가 기간 | 최근 14일 | 평일, 주말을 두 번 포함하고, 10월 23일 2차 배포 전에 개선할 시간을 확보한다. |
 
-[참고자료] : 
+[참고자료] : [Grafana k6, 500ms 미만 95% 예시](https://grafana.com/docs/learning-hub/k6-performance-testing/02-your-first-test/10-what-k6-measures/), [Google SRE, 1초 미만 99% 예시](https://sre.google/workbook/slo-document/) 
 
 ## 부하 조건을 정한 이유
 
