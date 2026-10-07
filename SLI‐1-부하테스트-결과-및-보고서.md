@@ -32,8 +32,6 @@ Load의 정상 완료 2,955건은 모두 500ms 이내였다. 성공 HTTP 응답�
 
 ### 목표 대비 판정
 
-[SLI, SLO 설계](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/SLI----SLO-%EC%84%A4%EA%B3%84)의 초기 목표와 비교했다.
-
 | 단계, API | 정상 완료율 ≥99.9% | 500ms 이내 ≥95% | 1초 이내 ≥99% |
 |---|---|---|---|
 | Smoke, Q1 | 충족 | 충족 | 충족 |
