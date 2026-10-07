@@ -149,7 +149,6 @@ Apply complete! Resources: 46 imported, 0 added, 0 changed, 0 destroyed.
 
 이 결과로 기존 자원 구성을 변경하지 않고 관리 대상을 연결했음을 확인했습니다. DB 데이터나 업로드 파일을 변경하는 작업은 수행하지 않았습니다. 별도의 서비스 가용성 시험이나 동시 apply 시험 결과는 이 검증에 포함하지 않았습니다.
 
-[연결 및 검증 기록](https://github.com/100-hours-a-week/KTB4-7th-Cloud/blob/8098cc9a577b68815b5f57d0274bc7c99fbc7d1e/terraform/VERIFICATION.md)
 
 ## 7. 연결 이후 변경 방법과 남은 작업
 
