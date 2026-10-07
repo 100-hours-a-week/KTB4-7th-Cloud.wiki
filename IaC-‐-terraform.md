@@ -25,7 +25,7 @@ Terraform은 팀이 같은 기준으로 구서을 확인하고 기존 운영 자
 | 환경 설정 | 백엔드와 AI Secrets Manager 메타데이터 |
 
 
-Secret 값과 DB 데이터, S3 업로드 파일은 노출 방지를 위해 코드에 넣지 않았습니다. Cloudflare Workers와 서버 내부의 Docker, Nginx, CloudWatch Agent 설정은 별도로 기본 배포 코드에 작성되어 있어서 제외했습니다. 
+Secret 값과 DB 데이터, S3 업로드 파일은 노출 방지를 위해 코드에 넣지 않았습니다. 
 
 ## 코드 구성
 
