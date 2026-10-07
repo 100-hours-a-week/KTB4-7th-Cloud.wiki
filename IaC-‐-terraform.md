@@ -50,7 +50,7 @@ terraform/
         ├── versions.tf       # Terraform과 AWS Provider 버전 지정
         └── outputs.tf        # 서버 ID, DB 주소, S3 이름 출력
 ~~~
-state는 Terraform 코드가 실제 AWS의 어떤 자원과 연결되는지, 그 자원의 ID,주소,설정값 등을 기록해 두고 이후 변경 사항을 판단할 때 사용하는 파일입니다. 
+state는 Terraform 코드가 실제 AWS의 어떤 자원과 연결되는지, EC2 의 IP,주소,설정값 등을 기록해 두고 이후 변경 사항을 판단할 때 사용하는 파일입니다. 
 
 팀이 같은 state를 사용하도록 업로드 버킷과 별도의 S3 버킷에 저장했습니다.
 
