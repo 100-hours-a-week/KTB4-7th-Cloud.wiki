@@ -156,22 +156,53 @@ Apply complete! Resources: 46 imported, 0 added, 0 changed, 0 destroyed.
 이미 연결한 자원은 다시 import하지 않습니다. AWS 인증과 backend 접근 권한을 갖춘 환경에서 저장소 루트를 기준으로 실행합니다.
 
 ```sh
-terraform -chdir=terraform/environments/prod init
-terraform -chdir=terraform/environments/prod fmt -check
-terraform -chdir=terraform/environments/prod validate
-terraform -chdir=terraform/environments/prod state list
-terraform -chdir=terraform/environments/prod plan -out=change.tfplan
+terraform -chdir=terraform/environments/prod init                   # Provider 설치 및 원격 state 연결
+terraform -chdir=terraform/environments/prod fmt -check             # 코드 형식 검사
+terraform -chdir=terraform/environments/prod validate               # 문법과 설정 유효성 검사
+terraform -chdir=terraform/environments/prod state list             # 현재 관리 중인 자원 주소 확인
+terraform -chdir=terraform/environments/prod plan -out=change.tfplan# 변경 계획을 확인하고 파일로 저장
 ```
 
 plan의 대상과 변경 내용을 검토한 뒤 저장한 계획을 적용합니다.
 
 ```sh
-terraform -chdir=terraform/environments/prod apply change.tfplan
-terraform -chdir=terraform/environments/prod plan -detailed-exitcode
+terraform -chdir=terraform/environments/prod apply change.tfplan    # 검토한 계획을 그대로 적용
+terraform -chdir=terraform/environments/prod plan -detailed-exitcode# 적용 후 차이 확인: 0 없음 / 2 있음 / 1 오류
 ```
 
 마지막 명령의 exit 0은 변경 없음, 2는 변경 있음, 1은 오류입니다. 초기 연결 때의 변경 0개 조건과 이후 의도한 인프라 변경은 구분해서 검토합니다.
 
-이 문서의 완료 범위는 **v1 기존 인프라의 Terraform 연결**입니다. v2 기준 DB 마이그레이션과 확장 구성은 이번 결과에 포함하지 않았습니다. 새 환경에 재사용하려면 기존 ID 참조를 정리하고 보안 그룹 규칙을 분리하는 작업도 필요합니다.
+### ECS 실행 환경의 접근 규칙 반영 (2026-10-07)
+
+ECS 실행 환경을 구성하면서 기존 DB·AI 보안 그룹에 추가한 접근 규칙 두 개를 `terraform/environments/prod/security.tf`에도 반영했습니다. AWS에만 있던 규칙을 코드에 맞춰, 이후 Terraform 적용 시 ECS의 DB·AI 접근 규칙이 제거 대상으로 잡히지 않도록 정리한 변경입니다.
+
+| 기존 관리 자원 | 추가한 수신 규칙 | 용도 |
+|---|---|---|
+| `aws_security_group.memme_db_sg` | ECS Backend SG → TCP 3306 | ECS Backend의 MySQL 연결 |
+| `aws_security_group.memme_ai_sg` | ECS Backend SG → TCP 8000 | ECS Backend의 AI API 호출 |
+
+출발지는 ECS Backend 보안 그룹 `sg-010fbd5aa0b0c5651`로 제한했습니다. 기존 EC2의 접근 규칙은 유지하고, 기존 `ingress` 목록에 각각 한 항목을 추가했습니다. 아래는 추가한 항목의 주요 필드이며, 실제 코드는 기존 목록 형식에 맞춘 나머지 필드도 포함합니다.
+
+```hcl
+# DB 보안 그룹의 ingress에 추가
+from_port       = 3306                       # MySQL 수신 포트
+to_port         = 3306                       # 같은 포트만 허용
+protocol        = "tcp"                      # TCP 연결
+security_groups = ["sg-010fbd5aa0b0c5651"]    # ECS Backend SG에서 오는 요청만 허용
+
+# AI 보안 그룹의 ingress에 추가
+from_port       = 8000                       # AI API 수신 포트
+to_port         = 8000                       # 같은 포트만 허용
+protocol        = "tcp"                      # TCP 연결
+security_groups = ["sg-010fbd5aa0b0c5651"]    # ECS Backend SG에서 오는 요청만 허용
+```
+
+ECS SG는 기존 AWS 자원 ID로 참조했으며, ECS·ALB·신규 IAM 역할 자체를 Terraform 관리 대상으로 연결한 것은 아닙니다. 관리 대상은 기존 **v1 자원 46개**를 유지합니다. 운영 트래픽은 기존 Backend EC2를 유지하며, 이 변경은 트래픽 전환이나 DB 이전을 수행하지 않습니다.
+
+`fmt -check`와 `validate`를 통과했고, 실제 AWS와 비교한 plan은 변경 없음(exit 0)이었습니다. 검토한 계획을 적용해 state에 현재 설정을 기록했으며, 실제 AWS 자원은 생성 0개·수정 0개·삭제 0개였습니다. 적용 후 plan도 `No changes`(exit 0)를 확인했습니다.
+
+[접근 규칙 변경 코드](https://github.com/100-hours-a-week/KTB4-7th-Cloud/commit/907325c)
+
+이 문서의 완료 범위는 **v1 기존 인프라의 Terraform 연결과 위 접근 규칙 두 개의 코드 반영**입니다. v2 기준 DB 마이그레이션과 ECS·ALB 전체의 Terraform 연결은 포함하지 않았습니다. 새 환경에 재사용하려면 기존 ID 참조를 정리하고 보안 그룹 규칙을 분리하는 작업도 필요합니다.
 
 앱 배포는 기존 CI/CD를 사용합니다. 서버 내부 Docker, Nginx, CloudWatch Agent 설정과 Cloudflare 구성은 이번 Terraform 관리 범위에서 제외했습니다.
