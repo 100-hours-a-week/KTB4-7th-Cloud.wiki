@@ -65,6 +65,8 @@ state 버킷에는 AES256 암호화, 버전 관리, 공개 차단, HTTPS 강제 
 
 AWS 인증을 마친 터미널에서 코드 최상위 폴더를 기준으로 실행합니다.
 
+AWS 인증 -> 코드 작성 -> state 저장소 설정 -> terraform init -> terraform import -> terraform plan
+
 ~~~sh
 terraform -chdir=terraform/environments/prod init   # 필요한 도구 설치 및 S3 state 연결
 terraform -chdir=terraform/environments/prod fmt -check   # 코드 형식 확인
