@@ -41,7 +41,6 @@ terraform/
 
 같은 실행 폴더의 `.tf` 파일들은 하나의 구성으로 읽힙니다. 파일은 관리 영역별로 나눴고, state는 운영 자원과 state 저장소를 기준으로 분리했습니다.
 
-[작업 당시 Terraform 코드](https://github.com/100-hours-a-week/KTB4-7th-Cloud/tree/8098cc9a577b68815b5f57d0274bc7c99fbc7d1e/terraform)
 
 ## 3. 기존 자원을 연결한 과정
 
