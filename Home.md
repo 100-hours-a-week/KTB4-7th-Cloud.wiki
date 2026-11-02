@@ -24,11 +24,7 @@
 |---|---|---|
 | V1 | EC2 1대 + Docker Compose(Blue/Green), RDS 단일 | 빠른 첫 배포 |
 | V2 | ECS Fargate 웹 2 + 배치 1, ALB + WAF, EC2 MySQL Primary/Replica + ProxySQL, ElastiCache Redis, PLG 모니터링 | 서버 1대가 단일 장애점, DB 복제와 전환을 직접 다루기 위함 |
-| V3 | EKS 기반 MSA 설계(구현 미포함) | 과정 요구사항 |
-
-## 기술
-
-`AWS (ECS Fargate, ALB, WAF, EC2, ElastiCache, ECR, S3, CloudWatch, SSM)` `MySQL 8 (GTID, 반동기 복제)` `ProxySQL` `MySQL Router` `Orchestrator` `Grafana` `Prometheus` `Loki` `Alloy` `Cloudflare Tunnel/Access` `GitHub Actions (OIDC)` `Terraform` `k6` `Python`
+| V3 | v2 기준 성능 고도화 | -- |
 
 ## 인프라 관리
 
