@@ -1,21 +1,37 @@
+# 맴매 클라우드 작업 기록
 
-맴매 프로젝트의 클라우드 설계와 부하테스트 내용을 정리한 위키입니다.
+카카오테크 부트캠프 4기 최종 프로젝트 **맴매(memme)** 에서 클라우드를 맡아 진행한 작업을 정리한 개인 위키입니다.
 
-어떤 기준으로 성능을 측정했고, 테스트 환경을 어떻게 구성했는지, 실제 결과에서 어떤 문제를 발견했는지 기록합니다. 목표를 정한 이유와 개선 전후 비교도 함께 담습니다.
+맴매는 음식점 점주가 POS 매출 파일을 올리면 매장 운영을 분석하고, AI가 날씨와 상권 데이터를 근거로 운영 개선안을 제안하는 서비스입니다. 팀은 5명(풀스택 2, AI 2, 클라우드 1)이고, 저는 AWS 인프라 설계와 운영 전체를 담당했습니다.
 
-## 문서 읽는 순서
+> 각 문서는 **결론 → 상황 → 원인 → 조치 → 결과 → 한계** 순서로 썼습니다. 수치는 실측, 예상치, 미확인을 구분해 표시했습니다.
 
-1. **[SLI/SLO 설계](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/SLI----SLO-%EC%84%A4%EA%B3%84)** — 측정할 API, 성공 기준, 응답시간 목표를 확인합니다.
-2. **[목표 선정 근거](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/SLI---SLO-%EB%AA%A9%ED%91%9C-%EC%84%A0%EC%A0%95-%EA%B7%BC%EA%B1%B0)** — 목표 수치와 부하 조건을 정한 이유를 설명합니다.
-3. **[Nginx 테스트 구성](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/k6-%EB%B6%80%ED%95%98%ED%85%8C%EC%8A%A4%ED%8A%B8-Nginx-%EA%B5%AC%EC%84%B1)** — 요청 경로, 설정 파일, 로그 수집 방식을 정리했습니다.
-4. **[k6 실행 방법](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/k6-%ED%84%B0%EB%AF%B8%EB%84%90-%EC%8B%A4%ED%96%89-%EB%B0%A9%EB%B2%95)** 
-5. **[부하테스트 결과](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/SLI%E2%80%901-%EB%B6%80%ED%95%98%ED%85%8C%EC%8A%A4%ED%8A%B8-%EA%B2%B0%EA%B3%BC-%EB%B0%8F-%EB%B3%B4%EA%B3%A0%EC%84%9C)** 
+![맴매 V2 운영 아키텍처](images/v2-architecture.png)
 
-## 작업 기록
+## 한눈에 보는 성과
 
-- **[부하테스트 보고서 양식](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/%EB%B6%80%ED%95%98-%ED%85%8C%EC%8A%A4%ED%8A%B8-%EA%B2%B0%EA%B3%BC-%C2%B7%EB%B3%91%EB%AA%A9-%EB%B6%84%EC%84%9D-%EB%B3%B4%EA%B3%A0%EC%84%9C)** — 실행 조건, 측정값, 개선 전후 결과를 남기는 양식입니다.
-- **[조사 및 설계 결정 로그](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-%EC%A1%B0%EC%82%AC-%EB%B0%8F-%EC%84%A4%EA%B3%84-%EA%B2%B0%EC%A0%95-%EB%A1%9C%EA%B7%B8)** — 비교한 대안과 선택 이유를 기록합니다.
+| 작업 | 결과 | 문서 |
+|---|---|---|
+| RDS → EC2 MySQL 무중단 이전 | 리허설 쓰기 오류 **25건 → 0건**, 쓰기 중단 구간 **24.0초 → 1.9초**, 797,975행 해시 일치 | [DB 무중단 마이그레이션](DB-무중단-마이그레이션) |
+| 업로드 목록 쿼리 개선 | **1,227ms → 15.7ms (약 78배)** | [업로드 목록 쿼리 개선](업로드-목록-쿼리-개선) |
+| ECS 전환과 세션 공유 | 태스크 교체 중 401 **2,151건 → 0건** | [ECS 전환과 Redis 세션 공유](ECS-전환과-Redis-세션-공유) |
+| 롤링 배포 단축 | **7분 13초 → 최대 4분 49초**, 배포 중 DB 연결 거부 **0건** | [롤링 배포 단축과 DB 연결 예산](롤링-배포-단축과-DB-연결-예산) |
+| 자동 배포와 롤백 | dev CI 성공 시 BE, AI, FE **자동 배포**, DB 변경 감지 시 중단, 원클릭 롤백 | [자동 배포와 원클릭 롤백](자동-배포와-원클릭-롤백) |
+| 모니터링 | 공개 포트 0개 PLG, 알림 37개, 14일 재생 시 **실제 장애 3건에서만** 울리는 SLO 알림 | [PLG 모니터링과 SLO 알림](PLG-모니터링과-SLO-알림) |
+| 외부 공격 대응 | ELB 5xx **약 55,400건 → 0건**, 웹 CPU **100% → 34.7%** | [외부 공격 대응](외부-공격-대응) |
+
+## 인프라 변화 요약
+
+| 단계 | 구성 | 바꾼 이유 |
+|---|---|---|
+| V1 | EC2 1대 + Docker Compose(Blue/Green), RDS 단일 | 빠른 첫 배포 |
+| V2 | ECS Fargate 웹 2 + 배치 1, ALB + WAF, EC2 MySQL Primary/Replica + ProxySQL, ElastiCache Redis, PLG 모니터링 | 서버 1대가 단일 장애점, DB 복제와 전환을 직접 다루기 위함 |
+| V3 | EKS 기반 MSA 설계(구현 미포함) | 과정 요구사항 |
+
+## 기술
+
+`AWS (ECS Fargate, ALB, WAF, EC2, ElastiCache, ECR, S3, CloudWatch, SSM)` `MySQL 8 (GTID, 반동기 복제)` `ProxySQL` `MySQL Router` `Orchestrator` `Grafana` `Prometheus` `Loki` `Alloy` `Cloudflare Tunnel/Access` `GitHub Actions (OIDC)` `Terraform` `k6` `Python`
 
 ## 인프라 관리
 
-- **[IaC - Terraform](https://github.com/100-hours-a-week/KTB4-7th-Cloud/wiki/IaC-%E2%80%90-terraform)** — 기존 자원 코드화, S3 state 연결, 사용 방법을 기록했습니다.
+- [IaC - Terraform](IaC-‐-terraform): V1 기존 자원 46개를 Terraform으로 연결한 기록
